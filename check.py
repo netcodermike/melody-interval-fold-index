@@ -41,3 +41,22 @@ rejects({"notes": ["C4", "G#9"]})
 rejects({"notes": ["C4", True]})
 
 print("Synthetic sample and edge cases passed.")
+
+root = Path(__file__).resolve().parent
+with TemporaryDirectory() as directory:
+    path = Path(directory) / "case.json"
+    data = json.loads((root / "sample.json").read_text(encoding="utf-8"))
+    data.update({'notes': ['C4', 'C6', 'B5']})
+    path.write_text(json.dumps(data), encoding="utf-8-sig")
+    args = [sys.executable, "app.py"] + [str(path)]
+    text = subprocess.check_output(args, cwd=root, timeout=30)
+    assert b"Largest leap:" in text
+    args.append("--json")
+    actual = json.loads(subprocess.check_output(args, cwd=root, timeout=30))
+    assert actual["largest_leap"] == 24, actual
+
+    data.update({'notes': ['A4', 'H4']})
+    path.write_text(json.dumps(data), encoding="utf-8")
+    bad = subprocess.run(args, cwd=root, capture_output=True, timeout=30)
+    assert bad.returncode == 2 and bad.stderr and not bad.stdout, bad
+print("largest_leap and input validation passed.")

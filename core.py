@@ -32,6 +32,7 @@ def analyze(data):
         details.append(dict(start=before, end=after, semitones=step, direction=direction, folded=folded))
     return {
         "notes": len(notes),
+        "largest_leap": max(map(abs, steps)),
         "span": max(values) - min(values),
         "steps": details,
         "groups": [
@@ -58,4 +59,5 @@ def render(report):
     )
     if len(report["steps"]) > 7 or len(report["groups"]) > 5:
         lines.append("Use --json to see the full index.")
+    lines.append(f'Largest leap: {report["largest_leap"]}')
     return "\n".join(lines)
